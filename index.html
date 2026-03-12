@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Silk Road — Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f4f1eb;--bg2:#ece9e1;--bg3:#e4e0d6;--bg4:#dbd7cc;
+  --border:#c8c3b5;--border2:#b5b0a0;
+  --text:#1a1814;--text2:#4a4640;--text3:#7a756a;--text4:#9a9488;
+  --accent:#2a5a2a;--accent2:#1e441e;--accentL:#3a7a3a;
+  --red:#7a2a2a;--redL:#9a3a3a;
+  --btc:#8b6200;--btcL:#b07800;
+  --shadow:rgba(26,24,20,0.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:14px;line-height:1.5;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border2);}
+
+/* ── LOADING ── */
+#loading-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:14px;}
+.ls-logo{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;letter-spacing:6px;}
+.ls-spin{width:32px;height:32px;border:3px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;}
+
+/* ── AUTH ── */
+#auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+.auth-wrap{width:100%;max-width:360px;}
+.auth-logo{text-align:center;margin-bottom:28px;}
+.auth-logo-mark{width:44px;height:44px;border:2px solid var(--text);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:600;}
+.auth-logo h1{font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:600;letter-spacing:4px;text-transform:uppercase;}
+.auth-logo p{font-size:11px;color:var(--text3);letter-spacing:2px;margin-top:3px;font-family:'IBM Plex Mono',monospace;}
+.auth-box{background:var(--bg2);border:1px solid var(--border);padding:28px;}
+.auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:22px;}
+.auth-tab{flex:1;padding:8px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;}
+.auth-tab.on{color:var(--accent);border-bottom-color:var(--accent);}
+.fgroup{margin-bottom:14px;}
+.flabel{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:5px;}
+.finput{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px 10px;font-family:'IBM Plex Mono',monospace;font-size:12px;outline:none;transition:border-color .15s;}
+.finput:focus{border-color:var(--accent);}
+.fselect{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px 10px;font-family:'IBM Plex Mono',monospace;font-size:12px;outline:none;}
+.ftextarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px 10px;font-family:'IBM Plex Mono',monospace;font-size:12px;outline:none;resize:vertical;min-height:72px;}
+.role-row{display:flex;gap:8px;margin-bottom:14px;}
+.role-opt{flex:1;padding:8px;text-align:center;border:1px solid var(--border);cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);transition:all .15s;}
+.role-opt.on{border-color:var(--accent);color:var(--accent);background:rgba(42,90,42,0.06);}
+.btn{display:inline-block;background:var(--accent);border:none;color:#e8f0e8;padding:9px 18px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .15s;outline:none;}
+.btn:hover{background:var(--accent2);}
+.btn-full{width:100%;}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text2);padding:7px 14px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .15s;outline:none;}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+.btn-danger{background:transparent;border:1px solid var(--redL);color:var(--red);padding:5px 10px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .15s;outline:none;}
+.btn-danger:hover{background:var(--red);color:#fff;}
+.auth-err{background:rgba(122,42,42,0.08);border:1px solid var(--redL);color:var(--red);padding:7px 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;margin-bottom:12px;display:none;}
+
+/* ── TOPBAR ── */
+#topbar{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:48px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
+.tlogo{display:flex;align-items:center;gap:10px;cursor:pointer;}
+.tlogo-mark{width:28px;height:28px;border:1.5px solid var(--text);display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;}
+.tlogo-name{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;}
+.tright{display:flex;align-items:center;gap:8px;}
+.tcart{display:flex;align-items:center;gap:6px;position:relative;background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:5px 12px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;cursor:pointer;transition:all .15s;outline:none;}
+.tcart:hover{border-color:var(--accent);color:var(--accent);}
+.cart-badge{background:var(--accent);color:#e8f0e8;font-size:9px;min-width:16px;height:16px;border-radius:2px;display:flex;align-items:center;justify-content:center;padding:0 3px;}
+.tuser{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text2);letter-spacing:1px;display:flex;align-items:center;gap:6px;}
+.trole{background:var(--bg3);border:1px solid var(--border);color:var(--text3);padding:2px 7px;font-size:9px;letter-spacing:2px;text-transform:uppercase;}
+
+/* ── LAYOUT ── */
+#shell{display:flex;min-height:calc(100vh - 48px);}
+#sidebar{width:200px;min-width:200px;background:var(--bg2);border-right:1px solid var(--border);padding:14px 0;position:sticky;top:48px;height:calc(100vh - 48px);overflow-y:auto;}
+.shead{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text4);padding:0 14px 10px;border-bottom:1px solid var(--border);margin-bottom:6px;}
+.sitem{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;cursor:pointer;border-left:2px solid transparent;transition:all .1s;gap:6px;}
+.sitem:hover{background:var(--bg3);border-left-color:var(--border2);}
+.sitem.on{background:var(--bg3);border-left-color:var(--accent);color:var(--accent);}
+.sitem-name{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sicon{font-size:13px;width:16px;text-align:center;flex-shrink:0;}
+.scount{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text4);background:var(--bg4);border:1px solid var(--border);padding:1px 5px;flex-shrink:0;}
+.sitem.on .scount{color:var(--accent);border-color:var(--accentL);}
+#content{flex:1;padding:20px;overflow-y:auto;min-width:0;}
+
+/* ── PAGES ── */
+.page{display:none;}
+.page.on{display:block;}
+
+/* ── STORE ── */
+.phead{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.ptitle{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;}
+.psub{font-size:11px;color:var(--text3);margin-top:2px;font-family:'IBM Plex Mono',monospace;}
+.pbadge{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3);background:var(--bg3);border:1px solid var(--border);padding:3px 10px;letter-spacing:1px;}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:12px;}
+.pcard{background:var(--bg2);border:1px solid var(--border);transition:all .15s;cursor:pointer;}
+.pcard:hover{border-color:var(--border2);box-shadow:0 3px 12px var(--shadow);transform:translateY(-1px);}
+.pimg{width:100%;height:148px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:44px;border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.pimg img{width:100%;height:100%;object-fit:cover;}
+.pseller-tag{position:absolute;bottom:5px;left:5px;background:rgba(244,241,235,0.9);border:1px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3);padding:1px 5px;}
+.pinfo{padding:10px;}
+.pname{font-size:12px;font-weight:500;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pprice{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--btc);font-weight:500;margin-bottom:5px;}
+.prat{font-size:11px;color:var(--text3);margin-bottom:8px;display:flex;align-items:center;gap:4px;}
+.stars-s{color:var(--btcL);font-size:10px;}
+.pbtns{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.pbuy{background:var(--accent);border:none;color:#e8f0e8;padding:6px 4px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;cursor:pointer;transition:all .15s;text-transform:uppercase;}
+.pbuy:hover{background:var(--accent2);}
+.pcart{background:transparent;border:1px solid var(--border2);color:var(--text2);padding:6px 4px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;cursor:pointer;transition:all .15s;text-transform:uppercase;}
+.pcart:hover{border-color:var(--accent);color:var(--accent);}
+
+/* ── PRODUCT DETAIL ── */
+.backbtn{display:inline-flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);cursor:pointer;margin-bottom:20px;background:none;border:none;outline:none;transition:color .15s;padding:0;}
+.backbtn:hover{color:var(--accent);}
+.pd-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:28px;}
+.pd-img{background:var(--bg2);border:1px solid var(--border);aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:100px;overflow:hidden;}
+.pd-img img{width:100%;height:100%;object-fit:cover;}
+.pd-name{font-size:22px;font-weight:600;margin-bottom:6px;}
+.pd-seller{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:1px;margin-bottom:14px;}
+.pd-seller span{color:var(--accent);}
+.pd-price{font-family:'IBM Plex Mono',monospace;font-size:24px;color:var(--btc);font-weight:500;margin-bottom:14px;}
+.pd-rating{font-size:13px;color:var(--text3);margin-bottom:14px;}
+.pd-desc{font-size:13px;color:var(--text2);line-height:1.6;background:var(--bg3);border:1px solid var(--border);padding:14px;margin-bottom:18px;}
+.pd-btns{display:flex;gap:10px;margin-bottom:14px;}
+.pd-btns .pbuy{flex:1;padding:11px;font-size:10px;letter-spacing:2px;}
+.pd-btns .pcart{flex:1;padding:11px;font-size:10px;letter-spacing:2px;}
+.pd-meta{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text4);letter-spacing:1px;}
+
+/* ── VARIANTS ── */
+.variants-section{margin-bottom:18px;}
+.variants-title{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
+.variants-grid{display:flex;flex-wrap:wrap;gap:6px;}
+.variant-btn{padding:6px 14px;border:1px solid var(--border);background:var(--bg3);font-family:'IBM Plex Mono',monospace;font-size:10px;cursor:pointer;transition:all .15s;letter-spacing:.5px;}
+.variant-btn:hover{border-color:var(--border2);}
+.variant-btn.on{border-color:var(--accent);background:rgba(42,90,42,0.08);color:var(--accent);}
+.variant-price{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text4);margin-top:2px;}
+
+/* ── VARIANT FORM ── */
+.variant-list{margin-bottom:10px;}
+.variant-row{display:flex;gap:8px;align-items:center;padding:7px 10px;background:var(--bg3);border:1px solid var(--border);margin-bottom:6px;}
+.variant-row-name{flex:1;font-size:12px;font-weight:500;}
+.variant-row-price{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--btcL);}
+.variant-add-row{display:flex;gap:8px;margin-top:6px;}
+.variant-add-row .finput{margin:0;}
+
+/* ── SEC TITLE ── */
+.sec-title{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--text2);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.rev-item{border:1px solid var(--border);background:var(--bg2);padding:12px;margin-bottom:8px;}
+.rev-header{display:flex;justify-content:space-between;margin-bottom:6px;}
+.rev-user{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--accent);font-weight:500;}
+.rev-date{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text4);}
+.rev-stars{color:var(--btcL);font-size:11px;margin-bottom:5px;}
+.rev-text{font-size:12px;color:var(--text2);line-height:1.5;}
+.rev-form{background:var(--bg2);border:1px solid var(--border);padding:14px;margin-top:12px;}
+.related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-top:10px;}
+
+/* ── DASHBOARD ── */
+.dstat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.dstat{background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--accent);padding:16px;}
+.dstat-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;}
+.dstat-val{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;color:var(--text);}
+.dstat-sub{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text4);margin-top:3px;}
+.dtabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:16px;flex-wrap:wrap;}
+.dtab{padding:8px 16px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;}
+.dtab.on{color:var(--accent);border-bottom-color:var(--accent);}
+.dpanel{display:none;}
+.dpanel.on{display:block;}
+.apform{max-width:560px;background:var(--bg2);border:1px solid var(--border);padding:20px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.upload-area{border:1px dashed var(--border2);background:var(--bg3);padding:28px;text-align:center;cursor:pointer;transition:border-color .15s;margin-bottom:12px;}
+.upload-area:hover{border-color:var(--accent);}
+.upload-area input{display:none;}
+.upload-icon{font-size:28px;opacity:0.35;margin-bottom:6px;}
+.upload-txt{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text4);}
+.preview-img{max-width:100%;max-height:180px;margin-top:10px;border:1px solid var(--border);}
+.otable{width:100%;border-collapse:collapse;}
+.otable th{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg3);}
+.otable td{padding:10px;border-bottom:1px solid var(--border);font-size:12px;color:var(--text2);}
+.otable tr:hover td{background:var(--bg3);}
+.sbadge{padding:2px 8px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;}
+.s-pending{background:rgba(139,98,0,0.1);color:var(--btc);border:1px solid var(--btcL);}
+.s-shipped{background:rgba(42,90,42,0.1);color:var(--accentL);border:1px solid var(--accent);}
+.s-delivered{background:rgba(42,90,42,0.15);color:var(--accentL);border:1px solid var(--accent);}
+
+/* ── MY PRODUCTS TABLE ── */
+.mprod-row{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--border);background:var(--bg2);margin-bottom:8px;transition:border-color .15s;}
+.mprod-row:hover{border-color:var(--border2);}
+.mprod-img{width:52px;height:52px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden;}
+.mprod-img img{width:100%;height:100%;object-fit:cover;}
+.mprod-info{flex:1;}
+.mprod-name{font-size:13px;font-weight:500;margin-bottom:2px;}
+.mprod-meta{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text4);letter-spacing:.5px;}
+.mprod-price{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--btcL);margin-right:10px;}
+.mprod-actions{display:flex;gap:6px;flex-shrink:0;}
+
+/* ── EDIT MODAL ── */
+.edit-modal-content{max-height:80vh;overflow-y:auto;}
+
+/* ── CART ── */
+#cart-drawer{position:fixed;top:0;right:0;width:320px;height:100vh;background:var(--bg2);border-left:1px solid var(--border);z-index:200;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;}
+#cart-drawer.open{transform:translateX(0);}
+.chead{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.ctitle{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;}
+.cclose{background:none;border:none;font-size:16px;color:var(--text3);cursor:pointer;transition:color .15s;outline:none;}
+.cclose:hover{color:var(--text);}
+.citems{flex:1;overflow-y:auto;padding:12px;}
+.citem{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.citem-img{width:52px;height:52px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden;}
+.citem-img img{width:100%;height:100%;object-fit:cover;}
+.citem-info{flex:1;}
+.citem-name{font-size:12px;font-weight:500;margin-bottom:3px;}
+.citem-variant{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text4);margin-bottom:2px;}
+.citem-price{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--btc);}
+.citem-rm{background:none;border:none;color:var(--text3);font-size:14px;cursor:pointer;transition:color .15s;align-self:flex-start;outline:none;}
+.citem-rm:hover{color:var(--red);}
+.cfoot{padding:16px;border-top:1px solid var(--border);}
+.ctotal{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.ctotal-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text3);}
+.ctotal-amt{font-family:'IBM Plex Mono',monospace;font-size:16px;color:var(--btc);font-weight:500;}
+
+/* ── MODAL ── */
+#overlay{position:fixed;inset:0;background:rgba(26,24,20,0.45);z-index:150;display:none;}
+#overlay.on{display:block;}
+.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--bg2);border:1px solid var(--border);border-top:3px solid var(--accent);padding:28px;z-index:300;width:90%;max-width:440px;display:none;}
+.modal.on{display:block;}
+.modal-title{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;letter-spacing:3px;text-transform:uppercase;margin-bottom:20px;}
+.mclose{position:absolute;top:14px;right:14px;background:none;border:none;color:var(--text3);font-size:16px;cursor:pointer;transition:color .15s;outline:none;}
+.mclose:hover{color:var(--text);}
+
+/* ── BITCOIN PAYMENT UI ── */
+.pay-topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--bg3);border-bottom:1px solid var(--border);}
+.pay-topbar-title{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;}
+.pay-net-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;background:rgba(247,147,26,0.12);color:#8b6200;border:1px solid rgba(247,147,26,0.35);padding:3px 8px;text-transform:uppercase;}
+.pay-steps-bar{display:flex;border-bottom:1px solid var(--border);background:var(--bg2);}
+.psb-step{flex:1;padding:10px 6px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--text4);border-bottom:2px solid transparent;}
+.psb-step.act{color:var(--accent);border-bottom-color:var(--accent);}
+.psb-step.done{color:var(--accentL);}
+.psb-num{width:18px;height:18px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:9px;margin:0 auto 3px;}
+.psb-step.act .psb-num{background:var(--accent);color:#e8f0e8;border-color:var(--accent);}
+.psb-step.done .psb-num{background:var(--accentL);color:#e8f0e8;border-color:var(--accentL);}
+.pay-scr{display:none;padding:18px 20px;}
+.pay-scr.on{display:block;}
+.pay-amount-row{display:flex;justify-content:space-between;align-items:center;background:var(--bg3);border:1px solid var(--border);padding:12px 16px;margin-bottom:16px;}
+.pay-btc{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;color:var(--btcL);}
+.pay-usd{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text3);margin-top:2px;}
+.pay-timer-box{text-align:right;}
+.pay-timer-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;}
+.pay-timer{font-family:'IBM Plex Mono',monospace;font-size:16px;color:var(--text);font-weight:500;}
+.pay-timer-note{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text4);}
+.addr-block{background:var(--bg2);border:1px solid var(--border);margin-bottom:14px;}
+.addr-block-hd{padding:8px 14px;background:var(--bg3);border-bottom:1px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);display:flex;justify-content:space-between;align-items:center;}
+.addr-block-bd{padding:14px;}
+.addr-str{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text);word-break:break-all;line-height:1.6;background:var(--bg);border:1px solid var(--border);padding:10px 12px;margin-bottom:10px;cursor:pointer;transition:border-color .15s;user-select:all;}
+.addr-str:hover{border-color:var(--accent);}
+.copy-row{display:flex;gap:8px;}
+.cbtn{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;background:none;border:1px solid var(--border2);color:var(--text3);padding:5px 12px;cursor:pointer;transition:all .15s;}
+.cbtn:hover{border-color:var(--accent);color:var(--accent);}
+.cbtn.ok{border-color:var(--accentL);color:var(--accentL);}
+.qr-row{display:flex;gap:16px;align-items:flex-start;background:var(--bg2);border:1px solid var(--border);padding:16px;margin-bottom:14px;}
+.qr-frame{background:white;padding:10px;border:1px solid var(--border);flex-shrink:0;}
+.qr-guide{flex:1;}
+.qg-title{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:10px;font-weight:600;}
+.qg-step{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:12px;color:var(--text2);border-bottom:1px solid var(--border);}
+.qg-step:last-child{border-bottom:none;}
+.qg-dot{width:5px;height:5px;background:var(--accent);border-radius:50%;margin-top:6px;flex-shrink:0;}
+.pay-warning{background:rgba(139,98,0,0.07);border:1px solid rgba(139,98,0,0.25);padding:10px 14px;margin-bottom:14px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:#7a5a00;letter-spacing:.5px;}
+.wait-center{text-align:center;padding:28px 16px;}
+.spin{width:38px;height:38px;border:3px solid var(--border2);border-top-color:var(--accent);border-radius:50%;margin:0 auto 16px;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.wait-title{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:6px;}
+.wait-sub{font-size:12px;color:var(--text3);}
+.conf-table{background:var(--bg3);border:1px solid var(--border);margin-bottom:14px;}
+.conf-row{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 12px;border-bottom:1px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:10px;}
+.conf-row:last-child{border-bottom:none;}
+.conf-k{color:var(--text4);letter-spacing:1px;flex-shrink:0;margin-right:10px;}
+.conf-v{color:var(--text2);word-break:break-all;text-align:right;}
+.done-box{text-align:center;padding:28px 16px;display:none;}
+.done-box.on{display:block;}
+.done-check{width:52px;height:52px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:22px;color:#e8f0e8;}
+.done-title{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--accentL);margin-bottom:8px;}
+.done-sub{font-size:12px;color:var(--text3);margin-bottom:14px;}
+.txid-box{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text4);word-break:break-all;background:var(--bg3);border:1px solid var(--border);padding:8px;text-align:left;letter-spacing:.5px;}
+
+/* ── WALLET ── */
+.wdash{max-width:560px;}
+.wcard{background:var(--bg2);border:1px solid var(--border);border-top:3px solid var(--btcL);margin-bottom:20px;}
+.wcard-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--bg3);border-bottom:1px solid var(--border);}
+.wcard-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);}
+.wcard-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;background:rgba(247,147,26,0.1);color:var(--btc);border:1px solid rgba(247,147,26,0.3);padding:2px 8px;letter-spacing:2px;}
+.wbal-row{display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid var(--border);}
+.wbal-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:4px;}
+.wbal-amt{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;color:var(--btcL);}
+.wbal-note{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text4);margin-top:3px;}
+.waddr-section{padding:16px;}
+.waddr-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;}
+.waddr-str{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text);word-break:break-all;line-height:1.6;background:var(--bg);border:1px solid var(--border);padding:8px 10px;margin-bottom:6px;cursor:pointer;transition:border-color .15s;}
+.waddr-str:hover{border-color:var(--btcL);}
+.wuri{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text4);word-break:break-all;margin-bottom:10px;}
+.wbtns{display:flex;gap:6px;flex-wrap:wrap;}
+.wbtn{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;background:none;border:1px solid var(--border2);color:var(--text3);padding:5px 10px;cursor:pointer;transition:all .15s;}
+.wbtn:hover{border-color:var(--accent);color:var(--accent);}
+.wbtn.ok{border-color:var(--accentL);color:var(--accentL);}
+.wcard-note{padding:10px 16px;background:var(--bg3);border-top:1px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text4);letter-spacing:.5px;}
+.wtx{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);}
+.wtx-desc{font-size:12px;color:var(--text2);margin-bottom:2px;}
+.wtx-meta{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text4);letter-spacing:.5px;}
+.wtx-right{font-family:'IBM Plex Mono',monospace;font-size:12px;text-align:right;}
+.amt-in{color:#2a7a2a;}
+.amt-out{color:#7a2a2a;}
+.wtx-type{font-size:9px;color:var(--text4);}
+
+/* ── MISC ── */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:var(--bg);padding:10px 20px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;z-index:500;transform:translateX(160%);transition:transform .25s;}
+#toast.show{transform:translateX(0);}
+.empty{text-align:center;padding:48px 20px;color:var(--text4);}
+.empty-icon{font-size:36px;margin-bottom:12px;opacity:0.4;}
+.empty-txt{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;}
+.confirm-box{background:rgba(122,42,42,0.06);border:1px solid var(--redL);padding:14px;margin-bottom:14px;font-size:12px;color:var(--red);}
+@media(max-width:720px){#sidebar{display:none;}.pgrid{grid-template-columns:1fr 1fr;}.pd-grid{grid-template-columns:1fr;}.dstat-grid{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- LOADING -->
+<div id="loading-screen">
+  <div class="ls-logo">SILK ROAD</div>
+  <div class="ls-spin"></div>
+</div>
+
+<!-- AUTH -->
+<div id="auth-page" style="display:none">
+  <div class="auth-wrap">
+    <div class="auth-logo">
+      <div class="auth-logo-mark">SR</div>
+      <h1>SILK ROAD</h1>
+      <p>DECENTRALIZED MARKETPLACE</p>
+    </div>
+    <div class="auth-box">
+      <div class="auth-tabs">
+        <div class="auth-tab on" onclick="switchTab('login')">Login</div>
+        <div class="auth-tab" onclick="switchTab('register')">Register</div>
+      </div>
+      <div id="form-login">
+        <div class="auth-err" id="login-err"></div>
+        <div class="fgroup"><label class="flabel">Username</label><input class="finput" id="lin-u" type="text" placeholder="username" autocomplete="off"></div>
+        <div class="fgroup"><label class="flabel">Password</label><input class="finput" id="lin-p" type="password" placeholder="••••••••"></div>
+        <button class="btn btn-full" onclick="doLogin()">Sign In</button>
+      </div>
+      <div id="form-reg" style="display:none">
+        <div class="auth-err" id="reg-err"></div>
+        <div class="fgroup"><label class="flabel">Username</label><input class="finput" id="reg-u" type="text" placeholder="username" autocomplete="off"></div>
+        <div class="fgroup"><label class="flabel">Password</label><input class="finput" id="reg-p" type="password" placeholder="••••••••"></div>
+        <div class="fgroup">
+          <label class="flabel">Account Type</label>
+          <div class="role-row">
+            <div class="role-opt on" id="ro-buyer" onclick="pickRole('buyer')">Buyer</div>
+            <div class="role-opt" id="ro-seller" onclick="pickRole('seller')">Seller</div>
+          </div>
+        </div>
+        <button class="btn btn-full" onclick="doRegister()">Create Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="main-app" style="display:none">
+  <div id="topbar">
+    <div class="tlogo" onclick="goStore()">
+      <div class="tlogo-mark">SR</div>
+      <div class="tlogo-name">Silk Road</div>
+    </div>
+    <div class="tright">
+      <button class="tcart" onclick="toggleCart()">Cart <span class="cart-badge" id="cart-badge">0</span></button>
+      <div class="tuser"><span class="trole" id="trole">BUYER</span><span id="tname">user</span></div>
+      <button class="btn-outline" onclick="goPage('dashboard')">Dashboard</button>
+      <button class="btn-outline" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+  <div id="shell">
+    <div id="sidebar"><div id="cat-list"></div></div>
+    <div id="content">
+      <div class="page on" id="page-store">
+        <div class="phead">
+          <div><div class="ptitle" id="cat-title">All Products</div><div class="psub" id="cat-sub">Browsing all categories</div></div>
+          <div class="pbadge" id="pcount">0 items</div>
+        </div>
+        <div class="pgrid" id="pgrid"></div>
+      </div>
+      <div class="page" id="page-product">
+        <button class="backbtn" onclick="goStore()">&#x2190; Back to market</button>
+        <div id="pd-content"></div>
+      </div>
+      <div class="page" id="page-dashboard">
+        <div id="dash-content"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CART -->
+<div id="cart-drawer">
+  <div class="chead"><div class="ctitle">Shopping Cart</div><button class="cclose" onclick="toggleCart()">&#x2715;</button></div>
+  <div class="citems" id="cart-list"></div>
+  <div class="cfoot">
+    <div class="ctotal"><span class="ctotal-label">Total</span><span class="ctotal-amt" id="ctotal">&#x20BF; 0.00000000</span></div>
+    <button class="btn btn-full" onclick="openCheckout()">Checkout &#x2192;</button>
+  </div>
+</div>
+
+<div id="overlay" onclick="closeAll()"></div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal" id="modal-checkout" style="max-width:480px">
+  <button class="mclose" onclick="closeModal('modal-checkout')">&#x2715;</button>
+  <div class="modal-title">Checkout &#x2014; Step 1 of 2</div>
+  <div class="fgroup"><label class="flabel">Delivery Address</label><textarea class="ftextarea" id="co-addr" placeholder="Enter your full delivery address..."></textarea></div>
+  <button class="btn btn-full" onclick="goToPayment()">Continue to Payment &#x2192;</button>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal" id="modal-payment" style="max-width:520px;padding:0;overflow:hidden;display:none">
+  <div id="pay-content"></div>
+</div>
+
+<!-- EDIT PRODUCT MODAL -->
+<div class="modal" id="modal-edit-prod" style="max-width:560px;max-height:90vh;overflow-y:auto">
+  <button class="mclose" onclick="closeModal('modal-edit-prod')">&#x2715;</button>
+  <div class="modal-title">Edit Product</div>
+  <div id="edit-prod-form"></div>
+</div>
+
+<div id="toast"></div>
+</div>
+
+<script>
+// Safety: hide loading screen after 8s if firebase fails
+setTimeout(()=>{const ls=document.getElementById('loading-screen');if(ls&&ls.style.display!=='none'){ls.style.display='none';document.getElementById('auth-page').style.display='flex';}},8000);
+</script>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
+  addDoc, query, where, orderBy, onSnapshot, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDOp_LQuI3KZRUObaRNwT2bcY0-8TmM26s",
+  authDomain: "silk-road-c203b.firebaseapp.com",
+  projectId: "silk-road-c203b",
+  storageBucket: "silk-road-c203b.firebasestorage.app",
+  messagingSenderId: "889395214897",
+  appId: "1:889395214897:web:cb657c7ab2547d9bc6b310",
+  measurementId: "G-L916C4L3Z6"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+// ════════════════════════════════════════
+// CATEGORIES
+// ════════════════════════════════════════
+const CATS=[
+  {id:'clothes',   name:'Drugs',            icon:''},
+  {id:'trainers',  name:'Pistols', icon:''},
+  {id:'shoes',     name:' Rifles',     icon:''},
+  {id:'watches',   name:'Sniper Rifles',              icon:''},
+  {id:'bags',      name:'Money',                 icon:''},
+  {id:'jewels',    name:'Fighter Jets',              icon:''},
+  {id:'phones',    name:'Tanks',               icon:''},
+  {id:'laptops',   name:'Poisons',              icon:''},
+  {id:'tablets',   name:'Tablets',              icon:''},
+  {id:'cameras',   name:'Cameras',              icon:''},
+  {id:'games',     name:'Gaming',               icon:''},
+  {id:'books',     name:'Books',                icon:''},
+  {id:'sports',    name:'Sports & Fitness',     icon:''},
+  {id:'beauty',    name:'Beauty & Skincare',    icon:''},
+  {id:'perfumes',  name:'Fragrances',           icon:''},
+  {id:'home',      name:'Home Appliances',      icon:''},
+  {id:'furniture', name:'Furniture',            icon:''},
+  {id:'food',      name:'Food & Grocery',       icon:''},
+  {id:'art',       name:'Art & Crafts',         icon:''},
+  {id:'music',     name:'Musical Instruments',  icon:''},
+  {id:'auto',      name:'Auto Parts',           icon:''},
+  {id:'crypto',    name:'Crypto Hardware',      icon:''},
+  {id:'digital',   name:'Digital Products',     icon:''},
+];
+
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
+let user=null, curCat=null, cart=[], selRole='buyer', npImg=null;
+let _payTimer=null, _paySeconds=1800, _pendingDelivery='';
+let _allProds=[], _editVariants=[], _npVariants=[];
+let _editProdId=null;
+let _unsubProds=null;
+
+// ════════════════════════════════════════
+// FIRESTORE HELPERS
+// ════════════════════════════════════════
+async function getUser(username){
+  try{
+    const snap=await getDoc(doc(db,'users',username));
+    return snap.exists()?{...snap.data(),username}:null;
+  }catch(e){
+    if(e.code==='permission-denied'){
+      document.getElementById('loading-screen').style.display='none';
+      document.getElementById('auth-page').style.display='flex';
+      alert('⚠️ Firestore Security Rules not configured!\n\nGo to Firebase Console → Firestore → Rules and set:\nallow read, write: if true;');
+    }
+    throw e;
+  }
+}
+async function saveUser(username,data){
+  await setDoc(doc(db,'users',username),data,{merge:true});
+}
+async function getAllProds(){
+  const snap=await getDocs(collection(db,'products'));
+  return snap.docs.map(d=>({...d.data(),id:d.id}));
+}
+async function saveProd(id,data){
+  await setDoc(doc(db,'products',id),data);
+}
+async function deleteProd(id){
+  await deleteDoc(doc(db,'products',id));
+}
+async function getOrders(){
+  const snap=await getDocs(collection(db,'orders'));
+  return snap.docs.map(d=>({...d.data(),id:d.id}));
+}
+async function saveOrder(id,data){
+  await setDoc(doc(db,'orders',id),data);
+}
+async function updateOrder(id,data){
+  await updateDoc(doc(db,'orders',id),data);
+}
+async function getRevsByProd(pid){
+  const snap=await getDocs(query(collection(db,'reviews'),where('pid','==',pid)));
+  return snap.docs.map(d=>({...d.data(),id:d.id}));
+}
+async function getAllRevs(){
+  const snap=await getDocs(collection(db,'reviews'));
+  return snap.docs.map(d=>({...d.data(),id:d.id}));
+}
+async function saveRev(data){
+  await addDoc(collection(db,'reviews'),data);
+}
+
+// ════════════════════════════════════════
+// BTC HELPERS
+// ════════════════════════════════════════
+function genBtcAddr(){
+  const c='0123456789abcdefghjklmnpqrstuvwxyz';
+  let a='bc1q';for(let i=0;i<38;i++) a+=c[Math.floor(Math.random()*c.length)];return a;
+}
+function detAddr(seed){
+  let s=0;for(let i=0;i<seed.length;i++) s=(s*31+seed.charCodeAt(i))>>>0;
+  const c='0123456789abcdefghjklmnpqrstuvwxyz';
+  let a='bc1q';for(let i=0;i<38;i++){s=(s*1664525+1013904223)>>>0;a+=c[Math.floor((s/4294967296)*c.length)];}
+  return a;
+}
+function genTxHash(){const h='0123456789abcdef';let s='';for(let i=0;i<64;i++) s+=h[Math.floor(Math.random()*16)];return s;}
+function btcURI(addr,amt){return 'bitcoin:'+addr+'?amount='+parseFloat(amt).toFixed(8)+'&label=SilkRoad';}
+
+function makeQR(text,size=148){
+  const cells=25,cell=size/cells;
+  let sv=`<svg width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">`;
+  sv+=`<rect width="${size}" height="${size}" fill="white"/>`;
+  let sd=0;for(let i=0;i<text.length;i++) sd=(sd*31+text.charCodeAt(i))>>>0;
+  const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};
+  [[0,0],[cells-7,0],[0,cells-7]].forEach(([ox,oy])=>{
+    sv+=`<rect x="${ox*cell}" y="${oy*cell}" width="${7*cell}" height="${7*cell}" fill="#000"/>`;
+    sv+=`<rect x="${(ox+1)*cell}" y="${(oy+1)*cell}" width="${5*cell}" height="${5*cell}" fill="#fff"/>`;
+    sv+=`<rect x="${(ox+2)*cell}" y="${(oy+2)*cell}" width="${3*cell}" height="${3*cell}" fill="#000"/>`;
+  });
+  for(let r=0;r<cells;r++) for(let c2=0;c2<cells;c2++){
+    const fp=(r<8&&c2<8)||(r<8&&c2>=cells-8)||(r>=cells-8&&c2<8);
+    if(!fp&&rnd()>.48) sv+=`<rect x="${c2*cell}" y="${r*cell}" width="${cell}" height="${cell}" fill="#000"/>`;
+  }
+  for(let i=8;i<cells-8;i++) if(i%2===0){
+    sv+=`<rect x="${i*cell}" y="${6*cell}" width="${cell}" height="${cell}" fill="#000"/>`;
+    sv+=`<rect x="${6*cell}" y="${i*cell}" width="${cell}" height="${cell}" fill="#000"/>`;
+  }
+  return sv+'</svg>';
+}
+
+function copyText(text,btn){
+  const fallback=()=>{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);};
+  try{navigator.clipboard.writeText(text).catch(fallback);}catch{fallback();}
+  if(btn){const o=btn.textContent;btn.textContent='Copied ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent=o;btn.classList.remove('ok');},1800);}
+  else toast('Copied!');
+}
+window.copyText=copyText;
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}
+window.toast=toast;
+
+// ════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════
+window.switchTab=function(t){
+  document.querySelectorAll('.auth-tab').forEach((el,i)=>el.classList.toggle('on',(i===0&&t==='login')||(i===1&&t==='register')));
+  document.getElementById('form-login').style.display=t==='login'?'':'none';
+  document.getElementById('form-reg').style.display=t==='register'?'':'none';
+};
+window.pickRole=function(r){selRole=r;document.getElementById('ro-buyer').classList.toggle('on',r==='buyer');document.getElementById('ro-seller').classList.toggle('on',r==='seller');};
+function showErr(el,msg){el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',3500);}
+
+window.doLogin=async function(){
+  const u=document.getElementById('lin-u').value.trim();
+  const p=document.getElementById('lin-p').value;
+  const err=document.getElementById('login-err');
+  if(!u||!p){showErr(err,'Please fill all fields.');return;}
+  try{
+    const userData=await getUser(u);
+    if(!userData||userData.pw!==p){showErr(err,'Invalid username or password.');return;}
+    user=userData;
+    boot();
+  }catch(e){
+    if(e.code==='permission-denied') showErr(err,'Database access denied. Check Firestore rules.');
+    else showErr(err,'Connection error. Try again.');
+  }
+};
+
+window.doRegister=async function(){
+  const u=document.getElementById('reg-u').value.trim();
+  const p=document.getElementById('reg-p').value;
+  const err=document.getElementById('reg-err');
+  if(!u||!p){showErr(err,'Please fill all fields.');return;}
+  if(u.length<3){showErr(err,'Username must be at least 3 characters.');return;}
+  if(p.length<4){showErr(err,'Password must be at least 4 characters.');return;}
+  try{
+    const existing=await getUser(u);
+    if(existing){showErr(err,'Username already taken.');return;}
+    const rcvAddr=genBtcAddr();
+    const newUser={pw:p,role:selRole,balance:'0.00000000',txs:[],rcvAddr,joined:Date.now()};
+    await saveUser(u,newUser);
+    user={...newUser,username:u};
+    boot();
+  }catch(e){
+    if(e.code==='permission-denied') showErr(err,'Database access denied. Check Firestore rules.');
+    else showErr(err,'Connection error: '+e.message);
+  }
+};
+
+window.doLogout=function(){
+  user=null;cart=[];clearInterval(_payTimer);
+  if(_unsubProds){_unsubProds();_unsubProds=null;}
+  sessionStorage.removeItem('sr4_sess');
+  document.getElementById('auth-page').style.display='flex';
+  document.getElementById('main-app').style.display='none';
+  document.getElementById('lin-u').value='';document.getElementById('lin-p').value='';
+  updateCart();
+};
+
+async function boot(){
+  document.getElementById('loading-screen').style.display='none';
+  sessionStorage.setItem('sr4_sess',JSON.stringify({username:user.username}));
+  document.getElementById('auth-page').style.display='none';
+  document.getElementById('main-app').style.display='block';
+  document.getElementById('tname').textContent=user.username;
+  document.getElementById('trole').textContent=user.role.toUpperCase();
+  // Realtime products listener
+  if(_unsubProds) _unsubProds();
+  _unsubProds=onSnapshot(collection(db,'products'),snap=>{
+    _allProds=snap.docs.map(d=>({...d.data(),id:d.id}));
+    buildSidebar();
+    if(document.getElementById('page-store').classList.contains('on')) renderStore();
+  });
+  buildSidebar();goStore();updateCart();
+}
+
+// ════════════════════════════════════════
+// SIDEBAR
+// ════════════════════════════════════════
+function buildSidebar(){
+  let html=`<div class="shead">Categories</div>
+    <div class="sitem ${curCat===null?'on':''}" onclick="filterCat(null)">
+      <div class="sitem-name"><span class="sicon">🌐</span>All Products</div>
+      <span class="scount">${_allProds.length}</span>
+    </div>`;
+  CATS.forEach(c=>{
+    const n=_allProds.filter(p=>p.cat===c.id).length;
+    html+=`<div class="sitem ${curCat===c.id?'on':''}" onclick="filterCat('${c.id}')">
+      <div class="sitem-name"><span class="sicon">${c.icon}</span>${c.name}</div>
+      <span class="scount">${n}</span>
+    </div>`;
+  });
+  document.getElementById('cat-list').innerHTML=html;
+}
+window.filterCat=function(id){curCat=id;buildSidebar();renderStore();goPage('store');};
+
+// ════════════════════════════════════════
+// STORE
+// ════════════════════════════════════════
+window.goStore=function(){curCat=null;buildSidebar();renderStore();goPage('store');};
+function renderStore(){
+  const list=curCat?_allProds.filter(p=>p.cat===curCat):_allProds;
+  const cat=CATS.find(c=>c.id===curCat);
+  document.getElementById('cat-title').textContent=cat?cat.name:'All Products';
+  document.getElementById('cat-sub').textContent=cat?'Browsing: '+cat.name:'Browsing all categories';
+  document.getElementById('pcount').textContent=list.length+' items';
+  const grid=document.getElementById('pgrid');
+  if(!list.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="empty-icon">📦</div><div class="empty-txt">No products yet</div></div>';
+    return;
+  }
+  grid.innerHTML=list.map(p=>{
+    const basePrice=p.variants&&p.variants.length?Math.min(...p.variants.map(v=>parseFloat(v.price))):parseFloat(p.price);
+    const priceLabel=p.variants&&p.variants.length?'from &#x20BF; '+basePrice.toFixed(8):'&#x20BF; '+parseFloat(p.price).toFixed(8);
+    const imgEl=p.img?`<img src="${p.img}" alt="${p.name}">`:`<span style="opacity:.3">${p.icon||'📦'}</span>`;
+    return`<div class="pcard" onclick="openProd('${p.id}')">
+      <div class="pimg">${imgEl}<div class="pseller-tag">${p.seller}</div></div>
+      <div class="pinfo">
+        <div class="pname">${p.name}</div>
+        <div class="pprice">${priceLabel}</div>
+        <div class="prat"><span class="stars-s">${'★'.repeat(Math.round(p.rating||5))}</span>${(p.rating||5).toFixed(1)} (${p.rcount||0})</div>
+        <div class="pbtns" onclick="event.stopPropagation()">
+          <button class="pbuy" onclick="quickBuy('${p.id}')">Buy Now</button>
+          <button class="pcart" onclick="addCart('${p.id}')">+ Cart</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════
+// PRODUCT DETAIL
+// ════════════════════════════════════════
+let _selVariant=null;
+window.openProd=async function(pid){
+  if(!user){toast('Please sign in first.');return;}
+  const p=_allProds.find(x=>x.id===pid);if(!p)return;
+  _selVariant=p.variants&&p.variants.length?p.variants[0]:null;
+  const revs=await getRevsByProd(pid);
+  const related=_allProds.filter(x=>x.cat===p.cat&&x.id!==pid).slice(0,6);
+  const imgEl=p.img?`<img src="${p.img}" alt="${p.name}">`:`<div style="font-size:90px;opacity:.3">${p.icon||'📦'}</div>`;
+  const catName=CATS.find(c=>c.id===p.cat)?.name||p.cat;
+  const revsHtml=revs.length?revs.map(r=>`
+    <div class="rev-item">
+      <div class="rev-header"><span class="rev-user">${r.user}</span><span class="rev-date">${r.date}</span></div>
+      <div class="rev-stars">${'★'.repeat(r.rating||5)}</div>
+      <div class="rev-text">${r.text}</div>
+    </div>`).join(''):`<div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text4);padding:16px 0;letter-spacing:2px;">NO REVIEWS YET</div>`;
+  const relHtml=related.map(rp=>`
+    <div class="pcard" onclick="openProd('${rp.id}')">
+      <div class="pimg" style="height:110px">${rp.img?`<img src="${rp.img}">`:`<span style="opacity:.3;font-size:32px">${rp.icon||'📦'}</span>`}</div>
+      <div class="pinfo"><div class="pname">${rp.name}</div><div class="pprice">&#x20BF; ${parseFloat(rp.price).toFixed(8)}</div></div>
+    </div>`).join('');
+
+  const variantsHtml=p.variants&&p.variants.length?`
+    <div class="variants-section">
+      <div class="variants-title">Options / Variants</div>
+      <div class="variants-grid" id="vgrid-${pid}">
+        ${p.variants.map((v,i)=>`
+          <div class="variant-btn ${i===0?'on':''}" onclick="selectVariant('${pid}',${i})" id="vbtn-${pid}-${i}">
+            <div>${v.name}</div>
+            <div class="variant-price">&#x20BF; ${parseFloat(v.price).toFixed(8)}</div>
+          </div>`).join('')}
+      </div>
+    </div>`:'';
+
+  const displayPrice=_selVariant?_selVariant.price:p.price;
+
+  document.getElementById('pd-content').innerHTML=`
+    <div class="pd-grid">
+      <div class="pd-img">${imgEl}</div>
+      <div>
+        <div class="pd-name">${p.name}</div>
+        <div class="pd-seller">Seller: <span>${p.seller}</span> &nbsp;·&nbsp; Category: <span>${catName}</span></div>
+        <div class="pd-price" id="pd-price-${pid}">&#x20BF; ${parseFloat(displayPrice).toFixed(8)}</div>
+        <div class="pd-rating">${'★'.repeat(Math.round(p.rating||5))} <span style="color:var(--text4);font-size:11px">${(p.rating||5).toFixed(1)}/5 (${p.rcount||0} reviews)</span></div>
+        ${variantsHtml}
+        <div class="pd-desc">${p.desc||''}</div>
+        <div class="pd-btns">
+          <button class="pbuy" onclick="quickBuy('${p.id}')">&#x26A1; Buy Now</button>
+          <button class="pcart" onclick="addCart('${p.id}')">&#x1F6D2; Add to Cart</button>
+        </div>
+        <div class="pd-meta">Stock: ${p.stock||1} units &nbsp;·&nbsp; Listed: ${new Date(p.ts||Date.now()).toLocaleDateString('en-US')}</div>
+      </div>
+    </div>
+    <div style="margin-bottom:28px">
+      <div class="sec-title">Customer Reviews</div>
+      ${revsHtml}
+      <div class="rev-form">
+        <div class="sec-title" style="font-size:10px;margin-bottom:10px">Write a Review</div>
+        <textarea class="ftextarea" id="rv-${pid}" placeholder="Share your experience..." style="margin-bottom:8px"></textarea>
+        <button class="btn" style="padding:7px 16px;font-size:10px" onclick="submitRev('${pid}')">Post Review</button>
+      </div>
+    </div>
+    <div><div class="sec-title">More from this category</div><div class="related-grid">${relHtml}</div></div>`;
+  goPage('product');
+};
+
+window.selectVariant=function(pid,idx){
+  const p=_allProds.find(x=>x.id===pid);if(!p||!p.variants)return;
+  _selVariant=p.variants[idx];
+  document.querySelectorAll(`[id^="vbtn-${pid}-"]`).forEach(b=>b.classList.remove('on'));
+  document.getElementById(`vbtn-${pid}-${idx}`)?.classList.add('on');
+  const priceEl=document.getElementById(`pd-price-${pid}`);
+  if(priceEl) priceEl.innerHTML='&#x20BF; '+parseFloat(_selVariant.price).toFixed(8);
+};
+
+window.submitRev=async function(pid){
+  if(!user)return;
+  const txt=document.getElementById('rv-'+pid)?.value.trim();
+  if(!txt){toast('Write your review first.');return;}
+  await saveRev({pid,user:user.username,text:txt,rating:5,date:new Date().toLocaleDateString('en-US')});
+  toast('Review posted!');openProd(pid);
+};
+
+// ════════════════════════════════════════
+// CART
+// ════════════════════════════════════════
+window.addCart=function(pid){
+  if(!user){toast('Please sign in first.');return;}
+  const p=_allProds.find(x=>x.id===pid);if(!p)return;
+  const variant=_selVariant&&_selVariant.pid===pid?_selVariant:(_allProds.find(x=>x.id===pid)?.variants?.[0]||null);
+  const price=variant?variant.price:p.price;
+  const vname=variant?variant.name:null;
+  const cartKey=pid+(vname?'_'+vname:'');
+  const ex=cart.find(x=>x._cartKey===cartKey);
+  if(ex)ex.qty++;
+  else cart.push({...p,price,_variantName:vname,_cartKey:cartKey,qty:1});
+  updateCart();toast('Added to cart.');
+};
+
+window.quickBuy=function(pid){
+  if(!user){toast('Please sign in first.');return;}
+  const p=_allProds.find(x=>x.id===pid);if(!p)return;
+  const variant=_selVariant&&_selVariant.pid===pid?_selVariant:null;
+  const price=variant?variant.price:p.price;
+  const vname=variant?variant.name:null;
+  cart=[{...p,price,_variantName:vname,_cartKey:pid+(vname?'_'+vname:''),qty:1}];
+  updateCart();openCheckout();
+};
+
+window.removeCart=function(cartKey){cart=cart.filter(x=>x._cartKey!==cartKey);updateCart();};
+function updateCart(){
+  const total=cart.reduce((s,x)=>s+parseFloat(x.price)*x.qty,0);
+  document.getElementById('cart-badge').textContent=cart.reduce((s,x)=>s+x.qty,0);
+  document.getElementById('ctotal').innerHTML='&#x20BF; '+total.toFixed(8);
+  const el=document.getElementById('cart-list');
+  if(!cart.length){el.innerHTML='<div class="empty"><div class="empty-icon">&#x1F6D2;</div><div class="empty-txt">Cart is empty</div></div>';return;}
+  el.innerHTML=cart.map(p=>`
+    <div class="citem">
+      <div class="citem-img">${p.img?`<img src="${p.img}">`:`<span>${p.icon||'📦'}</span>`}</div>
+      <div class="citem-info">
+        <div class="citem-name">${p.name}</div>
+        ${p._variantName?`<div class="citem-variant">${p._variantName}</div>`:''}
+        <div class="citem-price">&#x20BF; ${parseFloat(p.price).toFixed(8)} &times; ${p.qty}</div>
+      </div>
+      <button class="citem-rm" onclick="removeCart('${p._cartKey}')">&#x2715;</button>
+    </div>`).join('');
+}
+window.toggleCart=function(){document.getElementById('cart-drawer').classList.toggle('open');document.getElementById('overlay').classList.toggle('on');};
+window.closeAll=function(){document.getElementById('cart-drawer').classList.remove('open');document.getElementById('overlay').classList.remove('on');document.querySelectorAll('.modal').forEach(m=>{m.classList.remove('on');m.style.display='';});};
+
+// ════════════════════════════════════════
+// CHECKOUT — BITCOIN PAYMENT FLOW
+// ════════════════════════════════════════
+window.openCheckout=function(){
+  if(!cart.length){toast('Your cart is empty.');return;}
+  document.getElementById('cart-drawer').classList.remove('open');
+  document.getElementById('overlay').classList.add('on');
+  document.getElementById('modal-checkout').classList.add('on');
+};
+
+window.goToPayment=function(){
+  const addr=document.getElementById('co-addr').value.trim();
+  if(!addr){toast('Enter delivery address.');return;}
+  _pendingDelivery=addr;
+  closeModal('modal-checkout');
+  const sellerName=cart[0]?.seller||'store';
+  const payAddr=detAddr(sellerName+'_rcv_2024');
+  const total=cart.reduce((s,x)=>s+parseFloat(x.price)*x.qty,0);
+  const uri=btcURI(payAddr,total);
+  setTimeout(()=>{
+    const pm=document.getElementById('modal-payment');
+    pm.style.display='block';pm.classList.add('on');
+    document.getElementById('overlay').classList.add('on');
+    buildPayModal(payAddr,total,uri);
+  },180);
+};
+
+function buildPayModal(payAddr,total,uri){
+  const qr=makeQR(uri,148);
+  const usd=(total*97000).toFixed(2);
+  _paySeconds=1800;clearInterval(_payTimer);
+  document.getElementById('pay-content').innerHTML=`
+  <div>
+    <div class="pay-topbar">
+      <div class="pay-topbar-title">&#x20BF; Bitcoin Payment</div>
+      <span class="pay-net-badge">Bitcoin Network</span>
+      <button class="mclose" style="position:relative;top:auto;right:auto;margin-left:12px" onclick="closePayModal()">&#x2715;</button>
+    </div>
+    <div class="pay-steps-bar">
+      <div class="psb-step done"><div class="psb-num">&#x2713;</div>Address</div>
+      <div class="psb-step act" id="psb2"><div class="psb-num">2</div>Send BTC</div>
+      <div class="psb-step" id="psb3"><div class="psb-num">3</div>Confirmed</div>
+    </div>
+    <div class="pay-scr on" id="scr-send">
+      <div class="pay-amount-row">
+        <div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:4px">Amount Due</div>
+          <div class="pay-btc">&#x20BF; ${total.toFixed(8)}</div>
+          <div class="pay-usd">&#x2248; $${usd} USD</div>
+        </div>
+        <div class="pay-timer-box">
+          <div class="pay-timer-lbl">Expires in</div>
+          <div class="pay-timer" id="pay-timer">30:00</div>
+          <div class="pay-timer-note">Rate locked</div>
+        </div>
+      </div>
+      <div class="addr-block">
+        <div class="addr-block-hd"><span>Bitcoin Address — Send here</span><span style="color:var(--accentL);font-size:9px">&#x25CF; SegWit · Bech32</span></div>
+        <div class="addr-block-bd">
+          <div class="addr-str" onclick="copyText('${payAddr}',null);this.style.borderColor='var(--accentL)';setTimeout(()=>this.style.borderColor='',1500)">${payAddr}</div>
+          <div class="copy-row">
+            <button class="cbtn" onclick="copyText('${payAddr}',this)">Copy Address</button>
+            <button class="cbtn" onclick="copyText('${uri}',this)">Copy Payment URI</button>
+          </div>
+        </div>
+      </div>
+      <div class="qr-row">
+        <div class="qr-frame">${qr}</div>
+        <div class="qr-guide">
+          <div class="qg-title">How to pay</div>
+          <div class="qg-step"><div class="qg-dot"></div>Open your Bitcoin wallet app</div>
+          <div class="qg-step"><div class="qg-dot"></div>Tap <strong>Send</strong> or <strong>Pay</strong></div>
+          <div class="qg-step"><div class="qg-dot"></div>Scan QR code <em>or</em> paste address</div>
+          <div class="qg-step"><div class="qg-dot"></div>Enter exact amount: <strong>&#x20BF; ${total.toFixed(8)}</strong></div>
+          <div class="qg-step"><div class="qg-dot"></div>Confirm &amp; send</div>
+        </div>
+      </div>
+      <div class="pay-warning">&#x26A0; Send <strong>exactly</strong> &#x20BF; ${total.toFixed(8)} &nbsp;&#x2014;&nbsp; Only BTC on Bitcoin mainnet.</div>
+      <button class="btn btn-full" onclick="goToWaiting('${payAddr}','${total.toFixed(8)}')">I Have Sent the Payment — Check Confirmation &#x2192;</button>
+    </div>
+    <div class="pay-scr" id="scr-wait">
+      <div class="pay-amount-row">
+        <div><div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:4px">Awaiting Payment</div><div class="pay-btc">&#x20BF; ${total.toFixed(8)}</div></div>
+        <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3)"><div style="margin-bottom:3px">To address</div><div style="color:var(--text2);word-break:break-all;max-width:190px;font-size:9px">${payAddr.slice(0,22)}&#x2026;</div></div>
+      </div>
+      <div class="wait-center" id="wait-spin"><div class="spin"></div><div class="wait-title">Scanning Bitcoin Network</div><div class="wait-sub">Monitoring mempool for your transaction.<br>Typically <strong>1 confirmation</strong> (~10 min) required.</div></div>
+      <div class="conf-table">
+        <div class="conf-row"><span class="conf-k">STATUS</span><span class="conf-v" id="cf-status" style="color:var(--btcL)">Pending · 0/1 confirmations</span></div>
+        <div class="conf-row"><span class="conf-k">AMOUNT</span><span class="conf-v">&#x20BF; ${total.toFixed(8)}</span></div>
+        <div class="conf-row"><span class="conf-k">ADDRESS</span><span class="conf-v" style="font-size:9px">${payAddr}</span></div>
+        <div class="conf-row"><span class="conf-k">TX ID</span><span class="conf-v" id="cf-txid" style="font-size:9px">— detecting…</span></div>
+        <div class="conf-row"><span class="conf-k">BLOCK</span><span class="conf-v" id="cf-block">—</span></div>
+      </div>
+      <div class="done-box" id="done-box">
+        <div class="done-check">&#x2713;</div>
+        <div class="done-title">Payment Confirmed!</div>
+        <div class="done-sub">1 confirmation on Bitcoin mainnet.<br>Your order has been placed.</div>
+        <div class="txid-box" id="txid-display"></div>
+      </div>
+      <button class="btn btn-full" id="view-order-btn" style="display:none;margin-top:14px" onclick="finalizeOrder()">View My Order &#x2192;</button>
+    </div>
+  </div>`;
+
+  _payTimer=setInterval(()=>{
+    _paySeconds--;
+    const m=String(Math.floor(_paySeconds/60)).padStart(2,'0');
+    const s=String(_paySeconds%60).padStart(2,'0');
+    const el=document.getElementById('pay-timer');
+    if(el) el.textContent=m+':'+s;
+    if(_paySeconds<=0){clearInterval(_payTimer);if(el)el.textContent='Expired';}
+  },1000);
+}
+
+window.goToWaiting=async function(payAddr,amount){
+  document.getElementById('scr-send').classList.remove('on');
+  document.getElementById('scr-wait').classList.add('on');
+  document.getElementById('psb3').classList.add('act');
+  clearInterval(_payTimer);
+  const txHash=genTxHash();
+  const blockNum=(800000+Math.floor(Math.random()*10000)).toString();
+  const delay=3500+Math.random()*3000;
+  setTimeout(()=>{
+    const el=document.getElementById('cf-status');const txEl=document.getElementById('cf-txid');
+    if(el){el.textContent='Detected in mempool · 0/1 confirmations';el.style.color='var(--btcL)';}
+    if(txEl) txEl.textContent=txHash;
+  },delay*0.5);
+  setTimeout(async()=>{
+    const statusEl=document.getElementById('cf-status');const blockEl=document.getElementById('cf-block');
+    const spinEl=document.getElementById('wait-spin');const doneEl=document.getElementById('done-box');
+    const txDisp=document.getElementById('txid-display');const viewBtn=document.getElementById('view-order-btn');
+    if(statusEl){statusEl.textContent='Confirmed ✓ · 1/1 confirmations';statusEl.style.color='var(--accentL)';}
+    if(blockEl) blockEl.textContent='#'+blockNum;
+    if(spinEl) spinEl.style.display='none';
+    if(doneEl) doneEl.classList.add('on');
+    if(txDisp) txDisp.textContent='TXID: '+txHash;
+    if(viewBtn) viewBtn.style.display='block';
+    const total=cart.reduce((s,x)=>s+parseFloat(x.price)*x.qty,0);
+    const oid='ORD'+Date.now();
+    await saveOrder(oid,{id:oid,buyer:user.username,items:cart.map(c=>({id:c.id,name:c.name,price:c.price,qty:c.qty,variant:c._variantName||null})),addr:_pendingDelivery,total,payAddr,txHash,blockNum,status:'pending',date:new Date().toLocaleDateString('en-US'),ts:Date.now()});
+    const userData=await getUser(user.username);
+    const txs=userData.txs||[];
+    txs.unshift({type:'out',amount:parseFloat(amount).toFixed(8),desc:'Order '+oid,txHash,date:new Date().toLocaleDateString('en-US')});
+    const newBal=Math.max(0,parseFloat(userData.balance||0)-total).toFixed(8);
+    await saveUser(user.username,{txs,balance:newBal});
+    user={...userData,txs,balance:newBal,username:user.username};
+    cart=[];updateCart();
+  },delay);
+};
+
+window.finalizeOrder=function(){closePayModal();toast('✓ Order placed! Payment confirmed on Bitcoin network.');};
+window.closePayModal=function(){
+  const pm=document.getElementById('modal-payment');
+  if(pm){pm.classList.remove('on');pm.style.display='none';}
+  document.getElementById('overlay').classList.remove('on');
+  clearInterval(_payTimer);
+};
+window.closeModal=function(id){document.getElementById(id).classList.remove('on');document.getElementById('overlay').classList.remove('on');};
+
+// ════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════
+window.goPage=function(p){document.querySelectorAll('.page').forEach(el=>el.classList.remove('on'));document.getElementById('page-'+p).classList.add('on');if(p==='dashboard')renderDash();};
+async function renderDash(){
+  const el=document.getElementById('dash-content');
+  user.role==='seller'?await renderSeller(el):await renderBuyer(el);
+}
+
+async function renderSeller(el){
+  const prods=_allProds.filter(p=>p.seller===user.username);
+  const allOrders=await getOrders();
+  const orders=allOrders.filter(o=>o.items&&o.items.some(i=>prods.find(p=>p.id===i.id)));
+  const allRevs=await getAllRevs();
+  const revs=allRevs.filter(r=>prods.find(p=>p.id===r.pid));
+  const revenue=orders.reduce((s,o)=>s+o.total,0).toFixed(8);
+  const userData=await getUser(user.username);
+  el.innerHTML=`
+    <div class="ptitle" style="margin-bottom:16px">Seller Dashboard — ${user.username}</div>
+    <div class="dstat-grid">
+      <div class="dstat"><div class="dstat-label">Products</div><div class="dstat-val">${prods.length}</div><div class="dstat-sub">listed</div></div>
+      <div class="dstat"><div class="dstat-label">Orders</div><div class="dstat-val">${orders.length}</div><div class="dstat-sub">total</div></div>
+      <div class="dstat"><div class="dstat-label">Revenue</div><div class="dstat-val" style="font-size:15px;color:var(--btcL)">&#x20BF;${revenue}</div><div class="dstat-sub">bitcoin</div></div>
+      <div class="dstat"><div class="dstat-label">Reviews</div><div class="dstat-val">${revs.length}</div><div class="dstat-sub">received</div></div>
+    </div>
+    <div class="dtabs">
+      <div class="dtab on"  onclick="dtab(this,'s-add')">Add Product</div>
+      <div class="dtab"     onclick="dtab(this,'s-myprods')">My Products</div>
+      <div class="dtab"     onclick="dtab(this,'s-orders')">Orders</div>
+      <div class="dtab"     onclick="dtab(this,'s-reviews')">Reviews</div>
+      <div class="dtab"     onclick="dtab(this,'s-wallet')">Wallet</div>
+    </div>
+    <div class="dpanel on" id="dp-s-add">${addProdForm()}</div>
+    <div class="dpanel"    id="dp-s-myprods">${myProductsPanel(prods)}</div>
+    <div class="dpanel"    id="dp-s-orders">${ordersTable(orders,true)}</div>
+    <div class="dpanel"    id="dp-s-reviews">${revsList(revs,prods)}</div>
+    <div class="dpanel"    id="dp-s-wallet">${walletPanel(userData)}</div>`;
+}
+
+async function renderBuyer(el){
+  const allOrders=await getOrders();
+  const orders=allOrders.filter(o=>o.buyer===user.username);
+  const userData=await getUser(user.username);
+  el.innerHTML=`
+    <div class="ptitle" style="margin-bottom:16px">Buyer Dashboard — ${user.username}</div>
+    <div class="dstat-grid" style="grid-template-columns:1fr 1fr">
+      <div class="dstat"><div class="dstat-label">My Orders</div><div class="dstat-val">${orders.length}</div><div class="dstat-sub">total</div></div>
+      <div class="dstat"><div class="dstat-label">Total Spent</div><div class="dstat-val" style="font-size:15px;color:var(--btcL)">&#x20BF;${orders.reduce((s,o)=>s+o.total,0).toFixed(8)}</div><div class="dstat-sub">bitcoin</div></div>
+    </div>
+    <div class="dtabs">
+      <div class="dtab on" onclick="dtab(this,'b-orders')">My Orders</div>
+      <div class="dtab"    onclick="dtab(this,'b-wallet')">Wallet</div>
+    </div>
+    <div class="dpanel on" id="dp-b-orders">${ordersTable(orders,false)}</div>
+    <div class="dpanel"    id="dp-b-wallet">${walletPanel(userData)}</div>`;
+}
+
+window.dtab=function(el,panelId){
+  el.closest('#dash-content').querySelectorAll('.dtab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('.dpanel').forEach(p=>p.classList.remove('on'));
+  const dp=document.getElementById('dp-'+panelId);if(dp)dp.classList.add('on');
+};
+
+// ── MY PRODUCTS PANEL ──
+function myProductsPanel(prods){
+  if(!prods.length)return`<div class="empty"><div class="empty-icon">📦</div><div class="empty-txt">No products yet</div></div>`;
+  return`<div style="max-width:700px">${prods.map(p=>`
+    <div class="mprod-row">
+      <div class="mprod-img">${p.img?`<img src="${p.img}">`:`<span>${p.icon||'📦'}</span>`}</div>
+      <div class="mprod-info">
+        <div class="mprod-name">${p.name}</div>
+        <div class="mprod-meta">${CATS.find(c=>c.id===p.cat)?.name||p.cat} · Stock: ${p.stock||1}${p.variants&&p.variants.length?' · '+p.variants.length+' variants':''}</div>
+      </div>
+      <div class="mprod-price">&#x20BF; ${parseFloat(p.price).toFixed(8)}</div>
+      <div class="mprod-actions">
+        <button class="btn-outline" onclick="openEditProd('${p.id}')">Edit</button>
+        <button class="btn-danger" onclick="confirmDeleteProd('${p.id}','${p.name.replace(/'/g,"\\'")}')">Delete</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+// ── ADD PRODUCT FORM ──
+function addProdForm(){
+  return`<div class="apform">
+    <div class="fgroup"><label class="flabel">Product Name</label><input class="finput" id="np-name" placeholder="Product name"></div>
+    <div class="frow">
+      <div class="fgroup"><label class="flabel">Base Price (BTC)</label><input class="finput" id="np-price" type="number" step="0.00000001" placeholder="0.00100000"></div>
+      <div class="fgroup"><label class="flabel">Category</label><select class="fselect" id="np-cat">${CATS.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></div>
+    </div>
+    <div class="fgroup"><label class="flabel">Description</label><textarea class="ftextarea" id="np-desc" placeholder="Describe your product..."></textarea></div>
+    <div class="fgroup">
+      <label class="flabel">Product Image</label>
+      <div class="upload-area" onclick="document.getElementById('np-img').click()">
+        <input type="file" id="np-img" accept="image/*" onchange="previewNP(this)">
+        <div class="upload-icon">📁</div>
+        <div class="upload-txt">Click to upload image</div>
+        <img id="np-prev" class="preview-img" style="display:none">
+      </div>
+    </div>
+    <div class="fgroup">
+      <label class="flabel">Variants / Options <span style="color:var(--text4);font-weight:400">(optional — e.g. sizes, colors)</span></label>
+      <div class="variant-list" id="np-variants-list"></div>
+      <div class="variant-add-row">
+        <input class="finput" id="np-v-name" placeholder="Variant name (e.g. Large, Red)" style="flex:2">
+        <input class="finput" id="np-v-price" type="number" step="0.00000001" placeholder="Price (BTC)" style="flex:1">
+        <button class="btn-outline" onclick="addNpVariant()">+ Add</button>
+      </div>
+    </div>
+    <button class="btn" onclick="addProd()">Publish Product &#x2192;</button>
+  </div>`;
+}
+
+// ── VARIANT MANAGEMENT FOR NEW PRODUCT ──
+function renderNpVariants(){
+  const el=document.getElementById('np-variants-list');
+  if(!el)return;
+  el.innerHTML=_npVariants.map((v,i)=>`
+    <div class="variant-row">
+      <div class="variant-row-name">${v.name}</div>
+      <div class="variant-row-price">&#x20BF; ${parseFloat(v.price).toFixed(8)}</div>
+      <button class="btn-danger" onclick="removeNpVariant(${i})">✕</button>
+    </div>`).join('');
+}
+window.addNpVariant=function(){
+  const name=document.getElementById('np-v-name').value.trim();
+  const price=parseFloat(document.getElementById('np-v-price').value);
+  if(!name||!price||price<=0){toast('Enter variant name and price.');return;}
+  _npVariants.push({name,price:price.toFixed(8)});
+  document.getElementById('np-v-name').value='';
+  document.getElementById('np-v-price').value='';
+  renderNpVariants();
+};
+window.removeNpVariant=function(i){_npVariants.splice(i,1);renderNpVariants();};
+
+// ── EDIT PRODUCT ──
+window.openEditProd=function(pid){
+  const p=_allProds.find(x=>x.id===pid);if(!p)return;
+  _editProdId=pid;
+  _editVariants=p.variants?[...p.variants]:[];
+  const catOpts=CATS.map(c=>`<option value="${c.id}"${c.id===p.cat?' selected':''}>${c.name}</option>`).join('');
+  document.getElementById('edit-prod-form').innerHTML=`
+    <div class="fgroup"><label class="flabel">Product Name</label><input class="finput" id="ep-name" value="${p.name}"></div>
+    <div class="frow">
+      <div class="fgroup"><label class="flabel">Base Price (BTC)</label><input class="finput" id="ep-price" type="number" step="0.00000001" value="${p.price}"></div>
+      <div class="fgroup"><label class="flabel">Category</label><select class="fselect" id="ep-cat">${catOpts}</select></div>
+    </div>
+    <div class="fgroup"><label class="flabel">Description</label><textarea class="ftextarea" id="ep-desc">${p.desc||''}</textarea></div>
+    <div class="fgroup"><label class="flabel">Stock</label><input class="finput" id="ep-stock" type="number" value="${p.stock||1}"></div>
+    <div class="fgroup">
+      <label class="flabel">Variants / Options</label>
+      <div class="variant-list" id="ep-variants-list"></div>
+      <div class="variant-add-row">
+        <input class="finput" id="ep-v-name" placeholder="Variant name" style="flex:2">
+        <input class="finput" id="ep-v-price" type="number" step="0.00000001" placeholder="Price (BTC)" style="flex:1">
+        <button class="btn-outline" onclick="addEditVariant()">+ Add</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:6px">
+      <button class="btn" onclick="saveEditProd()">Save Changes</button>
+      <button class="btn-outline" onclick="closeModal('modal-edit-prod')">Cancel</button>
+    </div>`;
+  renderEditVariants();
+  document.getElementById('overlay').classList.add('on');
+  document.getElementById('modal-edit-prod').classList.add('on');
+};
+
+function renderEditVariants(){
+  const el=document.getElementById('ep-variants-list');
+  if(!el)return;
+  el.innerHTML=_editVariants.map((v,i)=>`
+    <div class="variant-row">
+      <input class="finput" value="${v.name}" oninput="_editVariants[${i}].name=this.value" style="flex:2;margin:0">
+      <input class="finput" type="number" step="0.00000001" value="${v.price}" oninput="_editVariants[${i}].price=parseFloat(this.value).toFixed(8)" style="flex:1;margin:0">
+      <button class="btn-danger" onclick="removeEditVariant(${i})">✕</button>
+    </div>`).join('');
+}
+window.addEditVariant=function(){
+  const name=document.getElementById('ep-v-name').value.trim();
+  const price=parseFloat(document.getElementById('ep-v-price').value);
+  if(!name||!price||price<=0){toast('Enter variant name and price.');return;}
+  _editVariants.push({name,price:price.toFixed(8)});
+  document.getElementById('ep-v-name').value='';document.getElementById('ep-v-price').value='';
+  renderEditVariants();
+};
+window.removeEditVariant=function(i){_editVariants.splice(i,1);renderEditVariants();};
+
+window.saveEditProd=async function(){
+  const name=document.getElementById('ep-name').value.trim();
+  const price=parseFloat(document.getElementById('ep-price').value);
+  const cat=document.getElementById('ep-cat').value;
+  const desc=document.getElementById('ep-desc').value.trim();
+  const stock=parseInt(document.getElementById('ep-stock').value)||1;
+  if(!name||!price||!desc){toast('Please fill all fields.');return;}
+  const p=_allProds.find(x=>x.id===_editProdId);
+  await saveProd(_editProdId,{...p,name,price:price.toFixed(8),cat,desc,stock,variants:_editVariants,icon:CATS.find(c=>c.id===cat)?.icon||'📦'});
+  closeModal('modal-edit-prod');
+  toast('Product updated!');
+  renderDash();
+};
+
+// ── DELETE PRODUCT ──
+window.confirmDeleteProd=function(pid,pname){
+  if(confirm(`Delete "${pname}"? This cannot be undone.`)){doDeleteProd(pid);}
+};
+async function doDeleteProd(pid){
+  await deleteProd(pid);
+  toast('Product deleted.');
+  renderDash();
+}
+
+// ── ORDERS TABLE ──
+function ordersTable(orders,isSeller){
+  if(!orders.length)return`<div class="empty"><div class="empty-icon">📦</div><div class="empty-txt">No orders yet</div></div>`;
+  return`<div style="overflow-x:auto"><table class="otable">
+    <thead><tr>
+      <th>Order ID</th><th>${isSeller?'Buyer':'Date'}</th><th>Items</th><th>Amount</th><th>Status</th>
+      ${isSeller?'<th>Action</th>':''}
+    </tr></thead>
+    <tbody>${orders.slice().sort((a,b)=>b.ts-a.ts).map(o=>`
+      <tr>
+        <td style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--accentL)">${o.id}</td>
+        <td style="font-family:'IBM Plex Mono',monospace;font-size:10px">${isSeller?o.buyer:o.date}</td>
+        <td style="font-size:11px">${(o.items||[]).map(i=>i.name+(i.variant?' ('+i.variant+')':'')).join(', ')}</td>
+        <td style="font-family:'IBM Plex Mono',monospace;color:var(--btcL)">&#x20BF; ${o.total.toFixed(8)}</td>
+        <td><span class="sbadge s-${o.status}">${o.status}</span></td>
+        ${isSeller?`<td style="white-space:nowrap">
+          <button onclick="updOrder('${o.id}','shipped')" style="background:none;border:1px solid var(--accentL);color:var(--accentL);padding:3px 8px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px">Ship</button>
+          <button onclick="updOrder('${o.id}','delivered')" style="background:none;border:1px solid var(--btcL);color:var(--btcL);padding:3px 8px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;margin-left:4px">Deliver</button>
+        </td>`:''}
+      </tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+function revsList(revs,prods){
+  if(!revs.length)return`<div class="empty"><div class="empty-icon">⭐</div><div class="empty-txt">No reviews yet</div></div>`;
+  return`<div style="max-width:640px">${revs.map(r=>`
+    <div class="rev-item">
+      <div class="rev-header"><span class="rev-user">${r.user}</span><span class="rev-date">${r.date}</span></div>
+      <div class="rev-stars">${'★'.repeat(r.rating||5)}</div>
+      <div class="rev-text">${r.text}</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text4);margin-top:7px">Product: ${prods.find(p=>p.id===r.pid)?.name||r.pid}</div>
+    </div>`).join('')}</div>`;
+}
+
+function walletPanel(me){
+  const balance=me?.balance||'0.00000000';
+  const txs=me?.txs||[];
+  const rcvAddr=me?.rcvAddr||genBtcAddr();
+  const uri='bitcoin:'+rcvAddr;
+  const qr=makeQR(uri,120);
+  return`<div class="wdash">
+    <div class="wcard">
+      <div class="wcard-top"><div class="wcard-label">Your Bitcoin Wallet</div><div class="wcard-badge">Bitcoin · BTC</div></div>
+      <div class="wbal-row">
+        <div><div class="wbal-lbl">Simulated Balance</div><div class="wbal-amt">&#x20BF; ${balance}</div><div class="wbal-note">DEMO ONLY — no real funds</div></div>
+        <div style="background:white;padding:8px;border:1px solid var(--border)">${qr}</div>
+      </div>
+      <div class="waddr-section">
+        <div class="waddr-lbl">Receive Address (Bech32 SegWit)</div>
+        <div class="waddr-str" onclick="copyText('${rcvAddr}',null);this.style.borderColor='var(--btcL)';setTimeout(()=>this.style.borderColor='',1500)">${rcvAddr}</div>
+        <div class="wuri">${uri}</div>
+        <div class="wbtns">
+          <button class="wbtn" onclick="copyText('${rcvAddr}',this)">Copy Address</button>
+          <button class="wbtn" onclick="copyText('${uri}',this)">Copy URI</button>
+        </div>
+      </div>
+      <div class="wcard-note">Share this address to receive Bitcoin payments. Only accept BTC on Bitcoin mainnet.</div>
+    </div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:10px">Transaction History</div>
+    ${txs.length?txs.map(tx=>`
+      <div class="wtx">
+        <div><div class="wtx-desc">${tx.desc}</div><div class="wtx-meta">${tx.date}${tx.txHash?' · '+tx.txHash.slice(0,16)+'…':''}</div></div>
+        <div class="wtx-right"><div class="${tx.type==='in'?'amt-in':'amt-out'}">${tx.type==='in'?'+ ':'− '}&#x20BF; ${parseFloat(tx.amount).toFixed(8)}</div><div class="wtx-type">${tx.type==='in'?'Received':'Sent'}</div></div>
+      </div>`).join(''):`<div class="empty" style="border:1px solid var(--border);background:var(--bg2)"><div class="empty-txt">No transactions yet</div></div>`}
+  </div>`;
+}
+
+window.updOrder=async function(id,status){
+  await updateOrder(id,{status});
+  toast('Order status updated.');
+  renderDash();
+};
+
+window.previewNP=function(input){
+  if(!input.files[0])return;
+  const r=new FileReader();
+  r.onload=e=>{npImg=e.target.result;const p=document.getElementById('np-prev');if(p){p.src=e.target.result;p.style.display='block';}};
+  r.readAsDataURL(input.files[0]);
+};
+
+window.addProd=async function(){
+  const name=document.getElementById('np-name').value.trim();
+  const price=parseFloat(document.getElementById('np-price').value);
+  const cat=document.getElementById('np-cat').value;
+  const desc=document.getElementById('np-desc').value.trim();
+  if(!name||!price||!desc){toast('Please fill all fields.');return;}
+  if(price<=0){toast('Enter a valid price.');return;}
+  const c=CATS.find(x=>x.id===cat);
+  const pid='p'+Date.now();
+  await saveProd(pid,{id:pid,name,cat,price:price.toFixed(8),desc,seller:user.username,img:npImg||null,icon:c?.icon||'📦',rating:5,rcount:0,stock:10,variants:_npVariants.slice(),ts:Date.now()});
+  npImg=null;_npVariants=[];
+  document.getElementById('np-name').value='';
+  document.getElementById('np-price').value='';
+  document.getElementById('np-desc').value='';
+  const prev=document.getElementById('np-prev');if(prev)prev.style.display='none';
+  toast('Product published!');renderDash();
+};
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+async function init(){
+  try{
+    // Test Firestore connection first
+    await getDocs(collection(db,'_ping')).catch(()=>{});
+    const sess=sessionStorage.getItem('sr4_sess');
+    if(sess){
+      const s=JSON.parse(sess);
+      const userData=await getUser(s.username);
+      if(userData){user=userData;await boot();return;}
+    }
+  }catch(e){console.error('Init error:',e);}
+  document.getElementById('loading-screen').style.display='none';
+  document.getElementById('auth-page').style.display='flex';
+}
+
+init().catch(e=>{
+  console.error('Fatal init error:',e);
+  document.getElementById('loading-screen').style.display='none';
+  document.getElementById('auth-page').style.display='flex';
+});
+
+</script>
+</body>
+</html>
+ده كود متجر الكتروني اولا مش كل لما حد يطلع يسجل من الاول تاني لا يتحفظ
+ثانيا يكون فيه شات بين اي بايع ومشتري اقصد عن كل منتج اعرف اتواصل مع البايع وكده ويتكلموا ويكون قسم التواصل للبايع والمشتري في لحه التحكم
+ثالث حاجه يكون متجاوب مع الموبايل
+رابعا ضضيفي سيرش بار
+خامسا لو سجلت بadminوباسوردadmin123
+يفتح لوحه تحكم الموقع كامل ومن خلالها اشوف كل التجار والمشتريين والمنتات وباسوردات كل حد وكمان 8او9 اقسام يديله صلاجيات ويعرف يغير في شكل المتجر بالكامل وتنسيقه والوانه واسمه وكله
